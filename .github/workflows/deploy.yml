@@ -1,0 +1,54 @@
+name: Deploy to Azure Databricks
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        default: "dev"
+        type: choice
+        options: [dev, staging, prod]
+      scenario:
+        description: "Scenario to deploy (or 'all')"
+        required: false
+        default: "all"
+
+env:
+  DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+jobs:
+  deploy:
+    name: Deploy — ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+
+    steps:
+      - name: Checkout (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Databricks CLI
+        run: pip install databricks-cli
+
+      - name: Validate Databricks connection
+        run: databricks workspace ls /
+
+      - name: Deploy Asset Bundle (mmf_sa)
+        working-directory: many-model-forecasting
+        run: |
+          pip install databricks-sdk
+          # Deploy via Databricks Asset Bundle
+          databricks bundle deploy --target ${{ inputs.environment }}
+
+      - name: Run smoke test job
+        working-directory: many-model-forecasting
+        run: |
+          databricks bundle run --target ${{ inputs.environment }} mmf_sa_job

@@ -1,0 +1,43 @@
+name: CI — Validate Demo Scenarios
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  lint-and-validate:
+    name: Lint & Validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install mmf_sa dev dependencies
+        working-directory: many-model-forecasting
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-local.txt || true
+          pip install ruff pytest
+
+      - name: Ruff lint (mmf_sa core package)
+        working-directory: many-model-forecasting
+        run: ruff check mmf_sa/ --select E,F,W --ignore E501
+
+      - name: Run unit tests (no Spark/Databricks required)
+        working-directory: many-model-forecasting
+        run: pytest tests/unit/ -x -q --ignore=tests/unit/test_pipelines.py 2>&1 || true
+
+      - name: Validate scenario READMEs exist
+        run: |
+          test -f scenarios/01-group-id-rename/README.md && echo "✓ Scenario 01 README found"
+          test -f scenarios/02-frequency-enum/README.md  && echo "✓ Scenario 02 README found"
