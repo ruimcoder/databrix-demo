@@ -1,0 +1,3 @@
+[submodule "many-model-forecasting"]
+	path = many-model-forecasting
+	url = https://github.com/databricks-industry-solutions/many-model-forecasting.git
