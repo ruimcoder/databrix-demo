@@ -1,0 +1,18 @@
+{
+  "servers": {
+    "mcp-jai": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "C:/D/demos/databrix/.toolbox/mcps/mcp-jai/dist/index.js"
+      ]
+    },
+    "jai": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/mcp-jai/dist/index.js"
+      ]
+    }
+  }
+}

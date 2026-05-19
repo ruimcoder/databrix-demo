@@ -1,3 +1,6 @@
 [submodule "many-model-forecasting"]
 	path = many-model-forecasting
 	url = https://github.com/databricks-industry-solutions/many-model-forecasting.git
+[submodule ".toolbox"]
+	path = .toolbox
+	url = https://github.com/ruimcoder/agent-toolbox
